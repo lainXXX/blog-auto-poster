@@ -582,7 +582,7 @@ def cmd_post(args: argparse.Namespace, config: Config) -> dict:
         tags=tags,
         categories=categories,
         type=article_type,
-        status=1 if args.publish else 0,
+        status=0,  # CSDN API 已变更: 1 会导致异常响应; 0 即可正常发布
         read_type=read_type,
         cover_images=args.cover_images or [],
     )
@@ -626,7 +626,7 @@ def cmd_template(args: argparse.Namespace, config: Config) -> dict:
         description=desc,
         tags=args.tags or config.default_tags(),
         categories=args.categories or config.default_categories(),
-        status=1 if args.publish else 0,
+        status=0,  # CSDN API 已变更: 1 会导致异常响应; 0 即可正常发布
     )
 
     client = CSDNClient(config)
