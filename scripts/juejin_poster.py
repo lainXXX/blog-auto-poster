@@ -186,10 +186,10 @@ class JuejinClient:
             return {"err_no": -1, "err_msg": str(e)}
 
     def create_draft(self, title: str, content: str, brief: str = "",
-                     tag_ids: list = None) -> dict:
+                     tag_ids: list = None, category_id: str = "0") -> dict:
         """创建文章草稿，返回响应。"""
         body = {
-            "category_id": "0",
+            "category_id": category_id,
             "tag_ids": tag_ids or [],
             "link_url": "",
             "cover_image": "",
@@ -219,13 +219,13 @@ class JuejinClient:
         return self._request("/article/publish", body)
 
     def create_and_publish(self, title: str, content: str, brief: str = "",
-                           tag_ids: list = None) -> dict:
+                           tag_ids: list = None, category_id: str = "0") -> dict:
         """创建草稿并发布，一步完成。"""
         rc = real_count(content)
         ec = encrypt_count(rc)
         logger.info("字数: real=%d, encrypted=%d", rc, ec)
 
-        result = self.create_draft(title, content, brief, tag_ids)
+        result = self.create_draft(title, content, brief, tag_ids, category_id)
         if result.get("err_no") != 0:
             return result
 
@@ -267,6 +267,7 @@ def parse_args(argv: Optional[list] = None) -> argparse.Namespace:
     post.add_argument("--file", "-f", help="从 Markdown 文件读取正文")
     post.add_argument("--brief", help="文章摘要")
     post.add_argument("--tags", nargs="*", default=[], help="标签 ID 列表")
+    post.add_argument("--category", default="0", help="分类 ID（默认 0=未分类）")
     post.add_argument("--draft-only", action="store_true", help="仅存草稿，不发布")
 
     return p.parse_args(argv)
@@ -297,9 +298,9 @@ def cmd_post(args: argparse.Namespace, config: Config) -> dict:
     client = JuejinClient(config)
 
     if args.draft_only:
-        result = client.create_draft(args.title, content, brief, args.tags)
+        result = client.create_draft(args.title, content, brief, args.tags, args.category)
     else:
-        result = client.create_and_publish(args.title, content, brief, args.tags)
+        result = client.create_and_publish(args.title, content, brief, args.tags, args.category)
 
     return result
 
