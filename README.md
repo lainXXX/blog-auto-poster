@@ -1,22 +1,75 @@
-# Blog Auto Poster — 多平台博客一键分发工具
+# Blog Auto Poster — Claude Code Skill：多平台博客一键分发
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue)
 
-> 同一篇文章，一键分发到 **CSDN、51CTO、博客园、简书、掘金** 五大平台。  
-> 支持单平台发布、多平台广播、草稿模式、文章模板生成。
+> 一个 **Claude Code Skill**，让 AI 帮你把文章一键分发到 CSDN、51CTO、博客园、简书、掘金五大平台。  
+> 你说"发篇文章到所有平台"，Claude 自动完成配置检查、内容准备、逐平台发布、结果汇总。
 
 ---
 
-## 特性
+## 什么是 Claude Code Skill？
 
-- **多平台覆盖** — 同时支持国内五大主流技术博客平台
-- **一键分发** — 一次撰写，多处发布，大幅提升内容传播效率
-- **失败不中断** — 单个平台发布失败不影响其他平台
-- **草稿模式** — 支持存为草稿，发布前可人工审核
-- **文章模板** — 内置 6 种场景模板（技术介绍、踩坑记录、技术选型、深度解析、工具评测、知识梳理）
-- **纯 Python 实现** — 仅依赖标准库，零第三方依赖
-- **Markdown 原生支持** — 博客园、掘金原生支持 Markdown，CSDN/51CTO/简书自动转 HTML
+Skill 是 Claude Code 的扩展机制。安装一个 Skill 后，你只需要用自然语言说出意图（如"把这篇文章发到掘金和博客园"），Claude 就会自动按照 Skill 中编排的流程执行——检查凭证、调用脚本、处理错误、汇总结果。
+
+本项目就是一个开箱即用的 Skill，包含完整的编排流程（`SKILL.md`）、执行脚本和配置指南。
+
+## 作为 Skill 使用（推荐）
+
+### 安装
+
+```bash
+# 克隆到本地
+git clone https://github.com/lainXXX/blog-auto-poster.git
+cd blog-auto-poster
+
+# 配置凭证（参考下方的配置说明）
+cp .env.example .env
+# 编辑 .env 填入各平台 Cookie...
+```
+
+然后在 Claude Code 中引用此 Skill：
+
+```
+/claude-code 中使用：
+  你：把这篇文章发到所有平台
+  Claude：自动读取 SKILL.md → 检查凭证 → 逐平台发布 → 汇总结果
+```
+
+Skill 内置的编排流程会按以下顺序处理：
+
+1. **自动确认** — 标题、正文、目标平台
+2. **前置检查** — 验证 `.env` 凭证是否完备
+3. **逐平台发布** — CSDN → 51CTO → 博客园 → 简书 → 掘金（失败不中断）
+4. **结果汇总** — 每个平台的成功/失败状态和链接
+
+### 触发场景
+
+对 Claude Code 说这些话即可自动触发：
+
+- "把这篇文章发布到所有平台"
+- "帮我多发几个平台：掘金、CSDN、博客园"
+- "除了简书其他都发"
+- "一键分发到全平台"
+- "把上面这些内容整理成文章发到掘金和博客园"
+
+## 作为纯 Python 脚本使用
+
+不使用 Claude Code 也可以直接调用：
+
+```bash
+# 单平台
+python scripts/csdn_poster.py post --title "标题" --file article.md --format markdown --publish
+
+# 多平台（逐个执行，失败不中断）
+python scripts/csdn_poster.py post --title "标题" --file article.md --format markdown --publish
+python scripts/51cto_poster.py post --title "标题" --file article.md --tags "Python,后端"
+python scripts/cnblogs_poster.py post --title "标题" --file article.md --tags "Python,后端"
+python scripts/jianshu_poster.py post --title "标题" --file article.md
+python scripts/juejin_poster.py post --title "标题" --file article.md --brief "摘要"
+```
+
+> 所有脚本仅依赖 Python 3.8+ 标准库，零第三方依赖。
 
 ## 支持的平台
 
@@ -25,32 +78,23 @@
 | [CSDN](https://blog.csdn.net) | Markdown → 自动转 HTML | Cookie + CA 签名头 | 不加 `--publish` 即为草稿 | 标签上限 5 个 |
 | [51CTO](https://blog.51cto.com) | Markdown → 自动转 HTML | 仅 Cookie | 无真正草稿模式 | CSRF Token 自动获取 |
 | [博客园](https://www.cnblogs.com) | 原生 Markdown | 仅 Cookie | `--draft` | XSRF Token 自动刷新 |
-| [简书](https://www.jianshu.com) | Markdown → 自动转 HTML | 仅 Cookie (`_m7e_session_core`) | 超出日限自动存草稿 | 每日 2 篇公开上限 |
+| [简书](https://www.jianshu.com) | Markdown → 自动转 HTML | 仅 Cookie | 超出日限自动存草稿 | 每日 2 篇公开上限 |
 | [掘金](https://juejin.cn) | 原生 Markdown | 仅 Cookie | `--draft-only` | 频率限制严格，标签用数字 ID |
 
-## 前置要求
+## 快速配置
 
-- **Python 3.8+** — 全部脚本仅依赖标准库，无需 `pip install`
-- **各平台登录账号** — 需要从浏览器复制登录凭证（Cookie）
+### 前置要求
 
-## 快速上手
+- Python 3.8+
+- 各平台登录账号
 
-### 1. 下载
-
-```bash
-git clone https://github.com/lainXXX/blog-auto-poster.git
-cd blog-auto-poster
-```
-
-### 2. 配置凭证
-
-复制 `.env.example` 为 `.env`，填入各平台的 Cookie（从浏览器 F12 获取）：
+### 配置凭证
 
 ```bash
 cp .env.example .env
 ```
 
-每个平台的详细凭证获取方法见 [docs/](docs/) 目录：
+编辑 `.env`，填入各平台的 Cookie（从浏览器 F12 获取）：
 
 | 平台 | 文档 | 关键字段 |
 |------|------|----------|
@@ -60,98 +104,55 @@ cp .env.example .env
 | 简书 | [docs/jianshu.md](docs/jianshu.md) | Cookie（`_m7e_session_core`） |
 | 掘金 | [docs/juejin.md](docs/juejin.md) | Cookie（`passport_csrf_token` 等） |
 
-> **基本操作**：F12 → 网络(Network) → 任意请求 → 请求头(Request Headers) → 复制 Cookie 字段。
-
-### 3. 准备文章
-
-将 Markdown 正文写入临时文件：
-
-```bash
-mkdir -p temp
-cat > temp/my-article.md << 'EOF'
-# 文章标题
-
-正文内容...
-EOF
-```
-
-或者使用内置模板快速生成：
-
-```bash
-python scripts/csdn_poster.py template --name default --title "文章" -D topic=Python
-```
-
-### 4. 发布文章
-
-**单平台发布：**
-
-```bash
-# CSDN
-python scripts/csdn_poster.py post --title "标题" --file temp/my-article.md --format markdown --publish
-
-# 51CTO
-python scripts/51cto_poster.py post --title "标题" --file temp/my-article.md --tags "Python,后端"
-
-# 博客园
-python scripts/cnblogs_poster.py post --title "标题" --file temp/my-article.md --tags "Python,后端"
-
-# 简书
-python scripts/jianshu_poster.py post --title "标题" --file temp/my-article.md
-
-# 掘金
-python scripts/juejin_poster.py post --title "标题" --file temp/my-article.md --brief "摘要"
-```
-
-**多平台一键分发：** 逐个执行上述命令，一个平台失败不影响其他平台继续发布。
+> **通用获取方法**：F12 → 网络(Network) → 任意请求 → 请求头(Request Headers) → 复制 Cookie 字段。
 
 ## 文章模板
 
-项目内置 6 种场景的文章模板，适合从零快速生成内容：
+内置 6 种场景模板，适合从零快速生成内容：
 
-| 模板 | 适用场景 | 使用方式 |
-|------|----------|----------|
-| `templates/default.md` | 通用技术介绍 | `python scripts/csdn_poster.py template --name default -D topic=Python` |
-| `templates/troubleshooting.md` | 踩坑记录、Bug 修复 | `python scripts/csdn_poster.py template --name troubleshooting -D error_message=...` |
-| `templates/comparison.md` | 技术选型对比 | `python scripts/csdn_poster.py template --name comparison -D tech_A=...` |
-| `templates/deep-dive.md` | 底层原理深度解析 | `python scripts/csdn_poster.py template --name deep-dive -D topic=...` |
-| `scripts/tool-review.md` | 工具/框架推荐 | `python scripts/csdn_poster.py template --name tool-review -D tool_name=...` |
-| `scripts/summary.md` | 知识梳理、学习笔记 | `python scripts/csdn_poster.py template --name summary -D title=...` |
+| 模板 | 适用场景 |
+|------|----------|
+| `templates/default.md` | 通用技术介绍 |
+| `templates/troubleshooting.md` | 踩坑记录、Bug 修复 |
+| `templates/comparison.md` | 技术选型对比 |
+| `templates/deep-dive.md` | 底层原理深度解析 |
+| `templates/tool-review.md` | 工具/框架推荐 |
+| `templates/summary.md` | 知识梳理、学习笔记 |
 
-> 模板使用 `{{ variable }}` 占位符，通过 `-D key=value` 参数填充变量。
-> 模板仅 `csdn_poster.py` 内置了 `template` 子命令，其他平台的脚本可直接使用生成的 Markdown 文件发布。
+在 Claude Code 中使用 Skill 时，AI 会自动根据内容类型选择最贴合的模板。
 
 ## 目录结构
 
 ```
 blog-auto-poster/
-├── .env                 # 各平台凭证（不提交到 Git）
+├── SKILL.md             ← 编排流程（Skill 入口，Claude Code 读取）
+├── .env                 ← 各平台凭证（不提交到 Git）
+├── .env.example         ← 凭证模板
 ├── .gitignore
-├── LICENSE              # MIT 开源协议
-├── README.md            ← 你现在在这里
-├── SKILL.md             # AI 编排流程（Claude Code 使用）
-├── scripts/             # 各平台发帖脚本
+├── LICENSE
+├── README.md
+├── scripts/             ← 各平台发帖脚本
 │   ├── csdn_poster.py
 │   ├── 51cto_poster.py
 │   ├── cnblogs_poster.py
 │   ├── jianshu_poster.py
 │   └── juejin_poster.py
-├── docs/                # 各平台注意事项与凭证获取指南
+├── docs/                ← 各平台注意事项与凭证获取指南
 │   ├── csdn.md
 │   ├── 51cto.md
 │   ├── cnblogs.md
 │   ├── jianshu.md
 │   └── juejin.md
-├── templates/           # 文章模板
-│   ├── default.md
-│   ├── troubleshooting.md
-│   ├── comparison.md
-│   ├── deep-dive.md
-│   ├── tool-review.md
-│   └── summary.md
-└── temp/                # 临时文件（不提交到 Git）
+└── templates/           ← 文章模板
+    ├── default.md
+    ├── troubleshooting.md
+    ├── comparison.md
+    ├── deep-dive.md
+    ├── tool-review.md
+    └── summary.md
 ```
 
-## 各平台常见问题
+## 常见问题
 
 | 问题 | 解决方法 |
 |------|----------|
@@ -166,18 +167,11 @@ blog-auto-poster/
 
 ## 开发指南
 
-本项目欢迎贡献！你可以：
+欢迎贡献！
 
 - **提交 Issue** — 报告 Bug 或提出功能建议
 - **提交 Pull Request** — 修复问题或增加新平台支持
-- **完善文档** — 改进使用教程和注意事项
-
-### 添加新平台
-
-1. 在 `scripts/` 下新建 `xxx_poster.py`，实现 `post` 命令
-2. 在 `docs/` 下新建 `xxx.md`，说明凭证获取方式和注意事项
-3. 在 `.env` 中添加对应配置项
-4. 更新此 README 的平台支持表格
+- **添加新平台**：在 `scripts/` 下新建发帖脚本，在 `docs/` 下添加对应文档，更新 `.env` 配置项
 
 ## 许可证
 
