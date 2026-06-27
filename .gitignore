@@ -1,0 +1,10 @@
+# 凭证文件（切勿提交）
+.env
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 临时文件
+temp/
