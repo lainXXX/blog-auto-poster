@@ -1,5 +1,13 @@
 # 简书注意事项
 
+> ⚠️ **Cookie 有效期极短（约 1 天）**
+>
+> 简书使用 Rails Cookie Session（`_m7e_session_core`），会话绑定浏览器，通常 24h 内失效。
+> 这意味着每次发帖前基本都需要重新获取 Cookie，不适合加入自动化流水线。
+>
+> **建议**：如果该平台对你不是必须的，可以考虑剔除或用 Playwright 自动登录兜底。
+> 如果保留，请做好每次执行都需手动更新 Cookie 的心理准备。
+
 ## 鉴权方式
 
 仅需 Cookie Session（`_m7e_session_core`）。Ruby on Rails 架构，使用 Cookie Session 鉴权，不需要额外的 Token 或签名头。

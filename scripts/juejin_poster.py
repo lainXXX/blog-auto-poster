@@ -203,7 +203,7 @@ class JuejinClient:
         }
         return self._request("/article_draft/create", body)
 
-    def publish(self, draft_id: str, real_cnt: int, encrypted_cnt: int,
+    def publish(self, draft_id: str,
                 sync_to_org: bool = False,
                 column_ids: list = None,
                 theme_ids: list = None) -> dict:
@@ -213,8 +213,6 @@ class JuejinClient:
             "sync_to_org": sync_to_org,
             "column_ids": column_ids or [],
             "theme_ids": theme_ids or [],
-            "encrypted_word_count": encrypted_cnt,
-            "origin_word_count": real_cnt,
         }
         return self._request("/article/publish", body)
 
@@ -234,7 +232,7 @@ class JuejinClient:
             return {"err_no": -1, "err_msg": "创建草稿成功但未获取到 draft_id"}
 
         logger.info("草稿已创建: %s", draft_id)
-        pub_result = self.publish(draft_id, rc, ec)
+        pub_result = self.publish(draft_id)
 
         article_id = None
         if pub_result.get("err_no") == 0:
