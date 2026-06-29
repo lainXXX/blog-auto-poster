@@ -3,10 +3,9 @@ name: multi-poster
 license: MIT
 allowed-tools: Bash
 description: >-
-  多平台文章统一发布工具。当用户提到要把文章/内容「发布到多个平台」「一键分发」「全平台同步」「同时发到 CSDN 和掘金」
-  「除了简书其他都发」「发到 xxx、yyy 和 zzz」「帮我多发几个平台」「广播」时，一定要使用本 skill。
-  支持 CSDN、51CTO、博客园、简书、掘金五个平台。用户指定任意子集（如「只发掘金和博客园」）也能处理。
-  本 skill 完全自包含：所有执行脚本在 scripts/ 目录，各平台注意事项在 docs/ 目录。
+  多平台文章统一发布工具。支持 CSDN、51CTO、博客园、掘金四个平台。
+  用户指定任意子集也能处理。本 skill 完全自包含：所有执行脚本在 scripts/ 目录，
+  各平台注意事项在 docs/ 目录。
 ---
 
 # 多平台统一发布 Skill
@@ -15,44 +14,21 @@ description: >-
 
 ```
 multi-poster/
-├── SKILL.md          ← 编排流程（入口）
-├── .env              ← 五个平台的凭证统一存放
-├── scripts/          ← 各平台发帖脚本
+├── SKILL.md
+├── .env              ← 各平台凭证
+├── scripts/
 │   ├── csdn_poster.py
 │   ├── 51cto_poster.py
 │   ├── cnblogs_poster.py
-│   ├── jianshu_poster.py
 │   └── juejin_poster.py
-└── docs/             ← 各平台注意事项（报错时查阅）
+└── docs/
     ├── csdn.md
     ├── 51cto.md
     ├── cnblogs.md
-    ├── jianshu.md
     └── juejin.md
 ```
 
 所有命令在 `multi-poster/` 目录下执行，使用相对路径引用脚本和临时文件。
-
-## 文章模板
-
-`templates/` 目录提供多场景文章模板，适合没有现成内容、需要从零生成文章的场景。模板使用 `{{ variable }}` 占位符，Agent 根据用户需求选取模板、填入变量、生成完整 Markdown。
-
-| 模板 | 适用场景 | 关键变量 |
-|------|----------|----------|
-| `templates/default.md` | 通用技术介绍 | `title`, `topic`, `lang`, `code_example` |
-| `templates/troubleshooting.md` | 踩坑记录、Bug 修复 | `environment`, `error_message`, `root_cause`, `code_before`, `code_after` |
-| `templates/comparison.md` | 技术选型对比 | `tech_A`, `tech_B`, `domain`, `dimensions` |
-| `templates/deep-dive.md` | 底层原理深度解析 | `topic`, `core_concept`, `workflow`, `best_practice` |
-| `templates/tool-review.md` | 工具/框架推荐 | `tool_name`, `pain_point`, `highlights`, `quick_start` |
-| `templates/summary.md` | 知识梳理、学习笔记 | `title`, `topic`, `key_points` |
-
-使用方法：
-1. 根据内容类型选择最贴合的模板
-2. 与用户确认变量值
-3. 替换 `{{ variable }}` 占位符，将完整 Markdown 写入临时文件
-4. 按正常流程发布
-
-这些模板与平台无关，任何平台都适用。
 
 ## 统一临时文件
 
@@ -69,14 +45,14 @@ Agent 先将文章 Markdown 正文写入此文件，然后逐平台调用脚本�
 向用户确认：
 - **标题**
 - **正文**（对话上下文或用户提供）
-- **目标平台**（全部五个，或指定子集）
+- **目标平台**（全部四个，或指定子集）
 - **各平台特定参数**（详见下方各平台步骤）
 
 ### 2. 生成内容预览
 
 ```
 标题: <标题>
-目标平台: CSDN, 51CTO, 博客园, 简书, 掘金
+目标平台: CSDN, 51CTO, 博客园, 掘金
 
 正文预览:
 <前 300 字>
@@ -94,7 +70,6 @@ ls -la .env
 grep "CSDN_COOKIES=" .env
 grep "51CTO_COOKIES=" .env
 grep "CNBLOGS_COOKIES=" .env
-grep "JIANSHU_COOKIE=" .env
 grep "JUEJIN_COOKIES=" .env
 ```
 
@@ -184,27 +159,6 @@ python scripts/cnblogs_poster.py post \
 
 ---
 
-#### 简书
-
-内容格式：Markdown（脚本自动转 HTML）
-
-```bash
-python scripts/jianshu_poster.py post \
-  --title "<标题>" \
-  --file ../temp/publish.md \
-  --notebook "日记本"
-```
-
-可选参数：
-- `--html` — 如果内容已是 HTML，跳过 Markdown 转换
-- `--notebook` 不指定则使用 `.env` 中的 `JIANSHU_DEFAULT_NOTEBOOK`（默认"日记本"）
-
-- 成功标志：返回 `发布成功！` + `链接: https://www.jianshu.com/p/...`
-- 日限处理：返回 `笔记已保存但未公开发布` + 草稿链接 — 已达每日 2 篇上限
-- 失败：查看 `docs/jianshu.md`
-
----
-
 #### 掘金
 
 内容格式：**原生 Markdown**（掘金的 `mark_content` 字段原生支持 Markdown）
@@ -237,7 +191,6 @@ python scripts/juejin_poster.py post \
   ✅ CSDN     发布成功  https://blog.csdn.net/...
   ✅ 51CTO    发布成功  https://blog.51cto.com/...
   ❌ 博客园   失败     错误信息摘要
-  ✅ 简书     草稿已保存  https://www.jianshu.com/p/...
   ✅ 掘金     发布成功  https://juejin.cn/post/...
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
@@ -251,7 +204,6 @@ python scripts/juejin_poster.py post \
 | CSDN | Markdown | 自动转 HTML（需加 `--format markdown`） |
 | 51CTO | Markdown | 自动转 HTML |
 | 博客园 | Markdown | **原生支持**，直传 Markdown |
-| 简书 | Markdown | 自动转 HTML |
 | 掘金 | Markdown | **原生支持**，直传 Markdown |
 
 ## 注意事项
@@ -259,8 +211,6 @@ python scripts/juejin_poster.py post \
 1. **失败不中断**：一个平台失败不影响其他平台继续发布
 2. **临时文件**：发布完成后不自动删除 `../temp/publish.md`，保留供用户复查
 3. **Cookie 过期**：各平台 Cookie 过期时间不同，发布失败时优先检查 `.env` 中的凭证
-4. **简书日限**：每天最多 2 篇公开发布，超出会自动保存为草稿
-5. **简书 Cookie 极短（~1天）**：该平台使用 Rails Session Cookie，通常 24h 内失效。每次发帖前基本都需要重新获取 Cookie，不适合完整自动化
-6. **CSDN 审核**：部分内容可能触发人工审核，发布后不保证即时可见
-7. **掘金频率限制**：发布过于频繁会返回 `err_no: 1002`，需等待 30 秒以上重试
-8. **凭证配对**：掘金的 Cookie 和 CSRF Token 必须来自同一次浏览器会话，不可混用
+4. **CSDN 审核**：部分内容可能触发人工审核，发布后不保证即时可见
+5. **掘金频率限制**：发布过于频繁会返回 `err_no: 1002`，需等待 30 秒以上重试
+6. **凭证配对**：掘金的 Cookie 和 CSRF Token 必须来自同一次浏览器会话，不可混用
