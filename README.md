@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue)
 
-> 一个 **Claude Code Skill**，让 AI 帮你把文章一键分发到 CSDN、51CTO、博客园、简书、掘金五大平台。  
+> 一个 **Claude Code Skill**，让 AI 帮你把文章一键分发到 CSDN、51CTO、博客园、掘金四个平台。  
 > 你说"发篇文章到所有平台"，Claude 自动完成配置检查、内容准备、逐平台发布、结果汇总。
 
 ---
@@ -40,7 +40,7 @@ Skill 内置的编排流程会按以下顺序处理：
 
 1. **自动确认** — 标题、正文、目标平台
 2. **前置检查** — 验证 `.env` 凭证是否完备
-3. **逐平台发布** — CSDN → 51CTO → 博客园 → 简书 → 掘金（失败不中断）
+3. **逐平台发布** — CSDN → 51CTO → 博客园 → 掘金（失败不中断）
 4. **结果汇总** — 每个平台的成功/失败状态和链接
 
 ### 触发场景
@@ -49,7 +49,6 @@ Skill 内置的编排流程会按以下顺序处理：
 
 - "把这篇文章发布到所有平台"
 - "帮我多发几个平台：掘金、CSDN、博客园"
-- "除了简书其他都发"
 - "一键分发到全平台"
 - "把上面这些内容整理成文章发到掘金和博客园"
 
@@ -65,7 +64,6 @@ python scripts/csdn_poster.py post --title "标题" --file article.md --format m
 python scripts/csdn_poster.py post --title "标题" --file article.md --format markdown --publish
 python scripts/51cto_poster.py post --title "标题" --file article.md --tags "Python,后端"
 python scripts/cnblogs_poster.py post --title "标题" --file article.md --tags "Python,后端"
-python scripts/jianshu_poster.py post --title "标题" --file article.md
 python scripts/juejin_poster.py post --title "标题" --file article.md --brief "摘要"
 ```
 
@@ -78,7 +76,6 @@ python scripts/juejin_poster.py post --title "标题" --file article.md --brief 
 | [CSDN](https://blog.csdn.net) | Markdown → 自动转 HTML | Cookie + CA 签名头 | 不加 `--publish` 即为草稿 | 标签上限 5 个 |
 | [51CTO](https://blog.51cto.com) | Markdown → 自动转 HTML | 仅 Cookie | 无真正草稿模式 | CSRF Token 自动获取 |
 | [博客园](https://www.cnblogs.com) | 原生 Markdown | 仅 Cookie | `--draft` | XSRF Token 自动刷新 |
-| [简书](https://www.jianshu.com) | Markdown → 自动转 HTML | 仅 Cookie | 超出日限自动存草稿 | 每日 2 篇公开上限 |
 | [掘金](https://juejin.cn) | 原生 Markdown | 仅 Cookie | `--draft-only` | 频率限制严格，标签用数字 ID |
 
 ## 快速配置
@@ -101,25 +98,9 @@ cp .env.example .env
 | CSDN | [docs/csdn.md](docs/csdn.md) | Cookie + 4 个 CA 头 |
 | 51CTO | [docs/51cto.md](docs/51cto.md) | Cookie（`PHPSESSID` 等） |
 | 博客园 | [docs/cnblogs.md](docs/cnblogs.md) | Cookie（`.CNBlogsCookie` 等） |
-| 简书 | [docs/jianshu.md](docs/jianshu.md) | Cookie（`_m7e_session_core`） |
 | 掘金 | [docs/juejin.md](docs/juejin.md) | Cookie（`passport_csrf_token` 等） |
 
 > **通用获取方法**：F12 → 网络(Network) → 任意请求 → 请求头(Request Headers) → 复制 Cookie 字段。
-
-## 文章模板
-
-内置 6 种场景模板，适合从零快速生成内容：
-
-| 模板 | 适用场景 |
-|------|----------|
-| `templates/default.md` | 通用技术介绍 |
-| `templates/troubleshooting.md` | 踩坑记录、Bug 修复 |
-| `templates/comparison.md` | 技术选型对比 |
-| `templates/deep-dive.md` | 底层原理深度解析 |
-| `templates/tool-review.md` | 工具/框架推荐 |
-| `templates/summary.md` | 知识梳理、学习笔记 |
-
-在 Claude Code 中使用 Skill 时，AI 会自动根据内容类型选择最贴合的模板。
 
 ## 目录结构
 
@@ -135,15 +116,13 @@ blog-auto-poster/
 │   ├── csdn_poster.py
 │   ├── 51cto_poster.py
 │   ├── cnblogs_poster.py
-│   ├── jianshu_poster.py
 │   └── juejin_poster.py
 ├── docs/                ← 各平台注意事项与凭证获取指南
 │   ├── csdn.md
 │   ├── 51cto.md
 │   ├── cnblogs.md
-│   ├── jianshu.md
 │   └── juejin.md
-└── templates/           ← 文章模板
+└── templates/
     ├── default.md
     ├── troubleshooting.md
     ├── comparison.md
@@ -159,7 +138,6 @@ blog-auto-poster/
 | CSDN 401/403 | Cookie 或 CA 头过期，重新从浏览器获取 |
 | 51CTO "请选择授权分类" | 在 `.env` 设置 `51CTO_DEFAULT_CATE_ID` |
 | 博客园 403 | Cookie 过期，重新获取 |
-| 简书 "每天只能发布 2 篇" | 已达日限，笔记已存草稿，可去网页手动发布 |
 | 掘金 "err_no: 1002" | 频率过快，等待 30 秒以上重试 |
 | 掘金 "err_no: 1" | Cookie 失效，重新登录获取 |
 
