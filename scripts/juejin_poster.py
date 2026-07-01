@@ -32,8 +32,6 @@ from typing import Dict, Optional
 
 logger = logging.getLogger("juejin_poster")
 
-AID = "2608"
-
 # 常用标签名称 → ID 映射（数据来源于 references/juejin.md）
 TAG_NAME_TO_ID: Dict[str, str] = {
     # 编程语言
@@ -168,26 +166,6 @@ class Config:
     def cookie(self) -> str:
         return self._raw.get("JUEJIN_COOKIES", "")
 
-    @property
-    def csrf_token(self) -> str:
-        return self._raw.get("JUEJIN_CSRF_TOKEN", "")
-
-    @property
-    def uuid(self) -> str:
-        """从 Cookie 中提取 uuid，或从配置读取。"""
-        val = self._raw.get("JUEJIN_UUID", "")
-        if val:
-            return val
-        # 尝试从 Cookie 中解析
-        m = re.search(r'user_unique_id[^:]*:\s*"(\d+)"', self.cookie)
-        if m:
-            return m.group(1)
-        # 再尝试从 __tea_cookie_tokens 中解析 URL 编码的形式
-        m = re.search(r"user_unique_id%22%3A%22(\d+)", self.cookie)
-        if m:
-            return m.group(1)
-        return ""
-
     def get(self, key: str, default=None):
         return self._raw.get(key, default)
 
@@ -216,16 +194,10 @@ class JuejinClient:
             ),
             "cookie": self.config.cookie,
         }
-        if self.config.csrf_token:
-            headers["x-secsdk-csrf-token"] = self.config.csrf_token
         return headers
 
-    def _uuid_param(self) -> str:
-        uid = self.config.uuid
-        return f"aid={AID}&uuid={uid}" if uid else f"aid={AID}"
-
     def _request(self, path: str, body: dict) -> dict:
-        url = f"{self.BASE}{path}?{self._uuid_param()}"
+        url = f"{self.BASE}{path}"
         data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(url, data=data, headers=self._headers, method="POST")
         try:

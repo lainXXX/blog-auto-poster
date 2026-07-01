@@ -2,11 +2,9 @@
 
 ## 鉴权方式
 
-掘金 API 鉴权有两种方式：
-1. **仅 Cookie**（参考 `juejin-publisher` 脚本）：Cookie 中已包含 `passport_csrf_token` 字段，无需额外 CSRF Token 请求头
-2. **Cookie + x-secsdk-csrf-token 头**（当前 `juejin_poster.py` 的写法）：兼容方式，多传一个头不影响
+掘金 API 仅需 Cookie 即可完成鉴权。Cookie 中已包含 `passport_csrf_token` 字段，无需额外 CSRF Token。
 
-实际发帖只需 Cookie 即可正常工作。脚本 `juejin_poster.py` 内部同时发了 `x-secsdk-csrf-token` 头，保持兼容性。
+从浏览器 F12 获取完整 Cookie 字符串即可。
 
 ## 常见错误
 

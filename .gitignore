@@ -8,3 +8,7 @@ __pycache__/
 
 # 临时文件
 temp/
+
+# 编辑器/工具生成
+.claude/
+.playwright-mcp/
