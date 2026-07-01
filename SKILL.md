@@ -150,18 +150,30 @@ python scripts/juejin_poster.py post \
 可选参数：
 - `--tags 标签名1 标签名2` — 传入**标签名称**（脚本支持常见标签自动映射）
 - `--draft-only` — 仅存草稿，不发布
-- `--category <分类ID>` — 分类 ID（默认 `0`），常用分类见下方表格
+- `--category <分类ID>` — 分类 ID（默认 `0`）
 
 **常用标签（名称自动映射）：**
 
 | 标签名 | 说明 |
 |--------|------|
-| Python / JavaScript / Go / Java | 编程语言 |
-| Vue.js / React / Spring Boot / Docker | 技术框架 |
+| Python / JavaScript / TypeScript / Go / Java / Rust / C++ / Swift / Kotlin | 编程语言 |
+| Vue.js / React / Node.js / CSS / Spring Boot / Docker | 技术框架 |
 | AI / LLM / AIGC / DeepSeek / Agent | AI 方向 |
-| 架构 | 领域分类 |
+| 前端 / 后端 / 架构 / Android / iOS / 数据库 / 云计算 / 开源 | 领域分类 |
 
-完整列表见 `references/juejin.md`。
+**常用分类 ID：**
+
+| 名称 | ID |
+|------|-----|
+| 前端 | `6809637767543259144` |
+| 后端 | `6809637769959178254` |
+| AI | `6809637773935378440` |
+| Android | `6809635626879549454` |
+| iOS | `6809635627209637895` |
+| 开发工具 | `6809637771511070734` |
+| 阅读 | `6809637772874219534` |
+
+> 非常用标签/分类请查阅 `references/juejin.md`。
 
 - 成功标志：返回 `发布成功！` + `链接: https://juejin.cn/post/...`
 - 失败：查看 `references/juejin.md`
