@@ -156,12 +156,12 @@ python scripts/juejin_poster.py post \
 
 | 标签名 | 说明 |
 |--------|------|
-| Python / JavaScript / Go / Java / Rust / TypeScript | 编程语言 |
-| Vue.js / React / Node.js / Spring Boot / Docker | 技术框架 |
+| Python / JavaScript / Go / Java | 编程语言 |
+| Vue.js / React / Spring Boot / Docker | 技术框架 |
 | AI / LLM / AIGC / DeepSeek / Agent | AI 方向 |
-| 前端 / 后端 / 架构 / Android / iOS | 领域分类 |
+| 架构 | 领域分类 |
 
-完整映射表见 `references/juejin.md`。
+完整列表见 `references/juejin.md`。
 
 - 成功标志：返回 `发布成功！` + `链接: https://juejin.cn/post/...`
 - 失败：查看 `references/juejin.md`
