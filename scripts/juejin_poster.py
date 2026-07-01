@@ -34,6 +34,60 @@ logger = logging.getLogger("juejin_poster")
 
 AID = "2608"
 
+# 常见技术标签名称 → ID 映射（降低用户使用门槛，无需翻阅文档查数字 ID）
+TAG_NAME_TO_ID: Dict[str, str] = {
+    # 编程语言
+    "Python": "6809640408797167623",
+    "JavaScript": "6809640407484334093",
+    "TypeScript": "6809640407484334097",
+    "Go": "6809640408797167624",
+    "Java": "6809640445233070094",
+    "Rust": "6809640408797167630",
+    "C++": "6809640408797167626",
+    "Swift": "6809640408797167628",
+    "Kotlin": "6809640408797167629",
+    # 前端
+    "Vue.js": "6809640445233070094",
+    "React": "6809640407484334100",
+    "Node.js": "6809640407484334099",
+    "CSS": "6809640407484334101",
+    "前端": "6809640407484334093",
+    # 后端
+    "Spring Boot": "6809641037787561992",
+    "Docker": "6809640445233070095",
+    "后端": "6809640408797167624",
+    # AI
+    "AI": "6809640445233070096",
+    "LLM": "7257794499869573175",
+    "DeepSeek": "7467857238493757466",
+    "AIGC": "7197380506562871333",
+    "Agent": "7516396389476401162",
+    # 领域
+    "架构": "6809640501776482317",
+    "Android": "6809640408797167629",
+    "iOS": "6809640408797167628",
+    "数据库": "6809640501776482314",
+    "云计算": "6809640501776482315",
+    "开源": "6809640501776482316",
+}
+
+
+def resolve_tag_ids(tags: list) -> list:
+    """将标签名称列表解析为数字 ID 列表。
+
+    传入的标签如果已经是纯数字则直接使用，否则尝试从映射表查找。
+    未匹配的标签名会打印警告并跳过。
+    """
+    resolved = []
+    for tag in tags:
+        if tag.isdigit():
+            resolved.append(tag)
+        elif tag in TAG_NAME_TO_ID:
+            resolved.append(TAG_NAME_TO_ID[tag])
+        else:
+            logger.warning("未知标签名「%s」，跳过。可用的标签名见 references/juejin.md", tag)
+    return resolved
+
 # ═══════════════════════════════════════════════════════════════
 #  realCount 算法（从掘金前端 Web Worker 还原）
 # ═══════════════════════════════════════════════════════════════
@@ -264,7 +318,7 @@ def parse_args(argv: Optional[list] = None) -> argparse.Namespace:
     post.add_argument("--content", "-c", help="正文内容（Markdown）")
     post.add_argument("--file", "-f", help="从 Markdown 文件读取正文")
     post.add_argument("--brief", help="文章摘要")
-    post.add_argument("--tags", nargs="*", default=[], help="标签 ID 列表")
+    post.add_argument("--tags", nargs="*", default=[], help="标签名称（如 Python Vue.js），自动映射为数字 ID")
     post.add_argument("--category", default="0", help="分类 ID（默认 0=未分类）")
     post.add_argument("--draft-only", action="store_true", help="仅存草稿，不发布")
 
@@ -292,6 +346,10 @@ def cmd_post(args: argparse.Namespace, config: Config) -> dict:
     if not brief:
         text = re.sub(r"[#>*`\[\]]", "", content)[:200]
         brief = text.strip()[:200]
+
+    # 解析标签名称 → 数字 ID
+    tag_ids = resolve_tag_ids(args.tags)
+    args.tags = tag_ids
 
     client = JuejinClient(config)
 

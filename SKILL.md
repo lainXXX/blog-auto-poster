@@ -1,96 +1,72 @@
 ---
-name: multi-poster
+name: blog-auto-poster-skill
 license: MIT
 allowed-tools: Bash
 description: >-
-  多平台文章统一发布工具。支持 CSDN、51CTO、博客园、掘金四个平台。
-  用户指定任意子集也能处理。本 skill 完全自包含：所有执行脚本在 scripts/ 目录，
-  各平台注意事项在 docs/ 目录。
+  多平台文章统一发布与同步工具。支持 CSDN、51CTO、博客园、掘金四个平台。
+  触发场景：用户需要将文章、博客、Markdown 文件的内容分发或群发到指定平台。
+  典型指令如：“帮我把这段文字发布到所有平台”、“把这个 MD 文件同步到 CSDN”、“一键群发这篇博客”。
 ---
 
 # 多平台统一发布 Skill
 
-## 目录结构
-
-```
-multi-poster/
-├── SKILL.md
-├── .env              ← 各平台凭证
-├── scripts/
-│   ├── csdn_poster.py
-│   ├── 51cto_poster.py
-│   ├── cnblogs_poster.py
-│   └── juejin_poster.py
-└── docs/
-    ├── csdn.md
-    ├── 51cto.md
-    ├── cnblogs.md
-    └── juejin.md
-```
-
-所有命令在 `multi-poster/` 目录下执行，使用相对路径引用脚本和临时文件。
-
-## 统一临时文件
-
-```
-../temp/publish.md
-```
-
-Agent 先将文章 Markdown 正文写入此文件，然后逐平台调用脚本读取。各脚本内部自动处理 Markdown→HTML 转换。
-
 ## 发布流程
 
-### 1. 明确需求
+### 1. 检查凭证
 
-向用户确认：
-- **标题**
-- **正文**（对话上下文或用户提供）
-- **目标平台**（全部四个，或指定子集）
-- **各平台特定参数**（详见下方各平台步骤）
-
-### 2. 生成内容预览
-
-```
-标题: <标题>
-目标平台: CSDN, 51CTO, 博客园, 掘金
-
-正文预览:
-<前 300 字>
-```
-
-### 3. 前置检查
-
-检查 `multi-poster/.env` 是否存在且包含目标平台的配置项：
+检查 `.env` 是否存在且包含目标平台的配置项，如有缺失则引导用户配置。
 
 ```bash
-# 检查 .env 是否存在
 ls -la .env
-
-# 检查各平台关键配置
 grep "CSDN_COOKIES=" .env
 grep "51CTO_COOKIES=" .env
 grep "CNBLOGS_COOKIES=" .env
 grep "JUEJIN_COOKIES=" .env
 ```
 
-如果 `.env` 不存在或缺少某项，需要先参考 `docs/<平台>.md` 获取凭证。
+各平台凭证获取方式见 `references/<平台>.md`。
 
-### 4. 准备临时文件
+### 2. 明确需求
+
+#### (a) 选择发帖模板
+
+模板文件位于 `templates/` 目录，提供以下模板供用户选择：
+
+| 模板 | 文件 | 适用场景 |
+|------|------|----------|
+| `default` | `templates/default.md` | 通用技术文章 |
+| `tool-review` | `templates/tool-review.md` | 工具/软件推荐测评 |
+| `deep-dive` | `templates/deep-dive.md` | 底层原理/源码深度解析 |
+| `comparison` | `templates/comparison.md` | 技术选型对比分析 |
+| `troubleshooting` | `templates/troubleshooting.md` | 踩坑记录/排错指南 |
+| `summary` | `templates/summary.md` | 知识总结/学习笔记 |
+
+引导用户说出文章的大致主题和受众，推荐合适的模板。
+
+#### (b) 确认信息
+
+与用户确认以下内容：
+- **标题**
+- **标签**
+- **正文内容**（基于选定的模板填充）
+- **目标平台**（全部四个，或指定子集）
+
+### 3. 写入临时文件
 
 将正文以 **Markdown 格式** 写入临时文件：
 
 ```bash
-mkdir -p ../temp
-cat > ../temp/publish.md << 'EOF'
+mkdir -p temp
+cat > ./temp/publish.md << 'EOF'
 <Markdown 正文>
 EOF
 ```
 
-### 5. 按序发布
+### 4. 按序发布
 
 按以下顺序逐个发布，**失败不中断**。每个平台执行后记录状态。
 
-所有命令从 `multi-poster/` 目录执行。
+所有命令在 skill 根目录下执行。
 
 ---
 
@@ -101,7 +77,7 @@ EOF
 ```bash
 python scripts/csdn_poster.py post \
   --title "<标题>" \
-  --file ../temp/publish.md \
+  --file ./temp/publish.md \
   --format markdown \
   --tags "标签1,标签2" \
   --categories "分类名" \
@@ -115,7 +91,7 @@ python scripts/csdn_poster.py post \
 - 不加 `--publish` 则存为草稿
 
 - 成功标志：返回 `发布成功！` + `链接: https://blog.csdn.net/...`
-- 失败：查看 `docs/csdn.md`
+- 失败：查看 `references/csdn.md`
 
 ---
 
@@ -126,7 +102,7 @@ python scripts/csdn_poster.py post \
 ```bash
 python scripts/51cto_poster.py post \
   --title "<标题>" \
-  --file ../temp/publish.md \
+  --file ./temp/publish.md \
   --tags "标签1,标签2"
 ```
 
@@ -135,7 +111,7 @@ python scripts/51cto_poster.py post \
 - `--draft` — 存草稿
 
 - 成功标志：返回 `发布成功！` + `链接: https://blog.51cto.com/...`
-- 失败：查看 `docs/51cto.md`
+- 失败：查看 `references/51cto.md`
 
 ---
 
@@ -146,7 +122,7 @@ python scripts/51cto_poster.py post \
 ```bash
 python scripts/cnblogs_poster.py post \
   --title "<标题>" \
-  --file ../temp/publish.md \
+  --file ./temp/publish.md \
   --tags "标签1,标签2"
 ```
 
@@ -155,7 +131,7 @@ python scripts/cnblogs_poster.py post \
 - `--draft` — 存草稿
 
 - 成功标志：返回 `发布成功！` + `链接: https://www.cnblogs.com/...`
-- 失败：查看 `docs/cnblogs.md`
+- 失败：查看 `references/cnblogs.md`
 
 ---
 
@@ -167,20 +143,32 @@ python scripts/cnblogs_poster.py post \
 ```bash
 python scripts/juejin_poster.py post \
   --title "<标题>" \
-  --file ../temp/publish.md \
+  --file ./temp/publish.md \
   --brief "摘要（50-100 字）"
 ```
 
 可选参数：
-- `--tags 标签ID1 标签ID2` — 传数字 ID（非标签名），见 `docs/juejin.md` 参考表
+- `--tags 标签名1 标签名2` — 传入**标签名称**（脚本支持常见标签自动映射）
 - `--draft-only` — 仅存草稿，不发布
+- `--category <分类ID>` — 分类 ID（默认 `0`），常用分类见下方表格
+
+**常用标签（名称自动映射）：**
+
+| 标签名 | 说明 |
+|--------|------|
+| Python / JavaScript / Go / Java / Rust / TypeScript | 编程语言 |
+| Vue.js / React / Node.js / Spring Boot / Docker | 技术框架 |
+| AI / LLM / AIGC / DeepSeek / Agent | AI 方向 |
+| 前端 / 后端 / 架构 / Android / iOS | 领域分类 |
+
+完整映射表见 `references/juejin.md`。
 
 - 成功标志：返回 `发布成功！` + `链接: https://juejin.cn/post/...`
-- 失败：查看 `docs/juejin.md`
+- 失败：查看 `references/juejin.md`
 
 ---
 
-### 6. 汇总结果
+### 5. 汇总结果
 
 所有平台执行完毕后，按此格式汇总给用户：
 
@@ -195,21 +183,12 @@ python scripts/juejin_poster.py post \
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-失败的平台引导用户查看 `docs/<平台>.md` 了解原因和解决方法。
-
-## 各平台内容格式速查
-
-| 平台 | 输入格式 | 脚本处理方式 |
-|------|----------|-------------|
-| CSDN | Markdown | 自动转 HTML（需加 `--format markdown`） |
-| 51CTO | Markdown | 自动转 HTML |
-| 博客园 | Markdown | **原生支持**，直传 Markdown |
-| 掘金 | Markdown | **原生支持**，直传 Markdown |
+失败的平台引导用户查看对应的 `references/<平台>.md` 了解原因和解决方法。
 
 ## 注意事项
 
 1. **失败不中断**：一个平台失败不影响其他平台继续发布
-2. **临时文件**：发布完成后不自动删除 `../temp/publish.md`，保留供用户复查
+2. **临时文件**：发布完成后不自动删除 `./temp/publish.md`，保留供用户复查
 3. **Cookie 过期**：各平台 Cookie 过期时间不同，发布失败时优先检查 `.env` 中的凭证
 4. **CSDN 审核**：部分内容可能触发人工审核，发布后不保证即时可见
 5. **掘金频率限制**：发布过于频繁会返回 `err_no: 1002`，需等待 30 秒以上重试

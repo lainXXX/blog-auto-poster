@@ -4,13 +4,13 @@
 ![Python Version](https://img.shields.io/badge/Python-3.8%2B-blue)
 
 > 一个 **Claude Code Skill**，让 AI 帮你把文章一键分发到 CSDN、51CTO、博客园、掘金四个平台。  
-> 你说"发篇文章到所有平台"，Claude 自动完成配置检查、内容准备、逐平台发布、结果汇总。
+> 你说"发篇文章到所有平台"，Claude 自动完成凭证检查、模板选型、内容准备、逐平台发布、结果汇总。
 
 ---
 
 ## 什么是 Claude Code Skill？
 
-Skill 是 Claude Code 的扩展机制。安装一个 Skill 后，你只需要用自然语言说出意图（如"把这篇文章发到掘金和博客园"），Claude 就会自动按照 Skill 中编排的流程执行——检查凭证、调用脚本、处理错误、汇总结果。
+Skill 是 Claude Code 的扩展机制。安装一个 Skill 后，你只需要用自然语言说出意图（如"帮我把这篇文章发到掘金和博客园"），Claude 就会自动按照 Skill 中编排的流程执行——检查凭证、调用脚本、处理错误、汇总结果。
 
 本项目就是一个开箱即用的 Skill，包含完整的编排流程（`SKILL.md`）、执行脚本和配置指南。
 
@@ -20,37 +20,40 @@ Skill 是 Claude Code 的扩展机制。安装一个 Skill 后，你只需要用
 
 ```bash
 # 克隆到本地
-git clone https://github.com/lainXXX/blog-auto-poster.git
-cd blog-auto-poster
+git clone https://github.com/lainXXX/blog-auto-poster-skill.git
+cd blog-auto-poster-skill
 
-# 配置凭证（参考下方的配置说明）
+# 配置凭证
 cp .env.example .env
 # 编辑 .env 填入各平台 Cookie...
 ```
 
 然后在 Claude Code 中引用此 Skill：
 
-```
-/claude-code 中使用：
-  你：把这篇文章发到所有平台
-  Claude：自动读取 SKILL.md → 检查凭证 → 逐平台发布 → 汇总结果
+```bash
+# Claude Code 中直接说：
+# "帮我把这篇文章发布到所有平台"
+# "把这个 MD 文件发到 CSDN 和掘金"
+# "用工具推荐的模板写一篇文章发到全部平台"
 ```
 
 Skill 内置的编排流程会按以下顺序处理：
 
-1. **自动确认** — 标题、正文、目标平台
-2. **前置检查** — 验证 `.env` 凭证是否完备
-3. **逐平台发布** — CSDN → 51CTO → 博客园 → 掘金（失败不中断）
-4. **结果汇总** — 每个平台的成功/失败状态和链接
+1. **检查凭证** — 验证 `.env` 中各平台 Cookie 是否完备
+2. **明确需求** — 引导选择发帖模板，确认标题/标签/正文/目标平台
+3. **写入文件** — 将正文写入临时 Markdown 文件
+4. **逐平台发布** — CSDN → 51CTO → 博客园 → 掘金（失败不中断）
+5. **汇总结果** — 每个平台的成功/失败状态和链接
 
 ### 触发场景
 
 对 Claude Code 说这些话即可自动触发：
 
-- "把这篇文章发布到所有平台"
-- "帮我多发几个平台：掘金、CSDN、博客园"
+- "帮我把这篇文章发布到所有平台"
+- "把这个 MD 文件发到 CSDN 和掘金"
+- "用工具推荐的模板写一篇文章，发到全部平台"
+- "帮我把上述内容总结发到 CSDN"
 - "一键分发到全平台"
-- "把上面这些内容整理成文章发到掘金和博客园"
 
 ## 作为纯 Python 脚本使用
 
@@ -76,7 +79,7 @@ python scripts/juejin_poster.py post --title "标题" --file article.md --brief 
 | [CSDN](https://blog.csdn.net) | Markdown → 自动转 HTML | Cookie + CA 签名头 | 不加 `--publish` 即为草稿 | 标签上限 5 个 |
 | [51CTO](https://blog.51cto.com) | Markdown → 自动转 HTML | 仅 Cookie | 无真正草稿模式 | CSRF Token 自动获取 |
 | [博客园](https://www.cnblogs.com) | 原生 Markdown | 仅 Cookie | `--draft` | XSRF Token 自动刷新 |
-| [掘金](https://juejin.cn) | 原生 Markdown | 仅 Cookie | `--draft-only` | 频率限制严格，标签用数字 ID |
+| [掘金](https://juejin.cn) | 原生 Markdown | 仅 Cookie | `--draft-only` | 频率限制严格，标签支持名称自动映射 |
 
 ## 快速配置
 
@@ -95,19 +98,18 @@ cp .env.example .env
 
 | 平台 | 文档 | 关键字段 |
 |------|------|----------|
-| CSDN | [docs/csdn.md](docs/csdn.md) | Cookie + 4 个 CA 头 |
-| 51CTO | [docs/51cto.md](docs/51cto.md) | Cookie（`PHPSESSID` 等） |
-| 博客园 | [docs/cnblogs.md](docs/cnblogs.md) | Cookie（`.CNBlogsCookie` 等） |
-| 掘金 | [docs/juejin.md](docs/juejin.md) | Cookie（`passport_csrf_token` 等） |
+| CSDN | [references/csdn.md](references/csdn.md) | Cookie + 4 个 CA 头 |
+| 51CTO | [references/51cto.md](references/51cto.md) | Cookie（`PHPSESSID` 等） |
+| 博客园 | [references/cnblogs.md](references/cnblogs.md) | Cookie（`.CNBlogsCookie` 等） |
+| 掘金 | [references/juejin.md](references/juejin.md) | Cookie（`passport_csrf_token` 等） |
 
 > **通用获取方法**：F12 → 网络(Network) → 任意请求 → 请求头(Request Headers) → 复制 Cookie 字段。
 
 ## 目录结构
 
 ```
-blog-auto-poster/
+blog-auto-poster-skill/
 ├── SKILL.md             ← 编排流程（Skill 入口，Claude Code 读取）
-├── .env                 ← 各平台凭证（不提交到 Git）
 ├── .env.example         ← 凭证模板
 ├── .gitignore
 ├── LICENSE
@@ -117,12 +119,12 @@ blog-auto-poster/
 │   ├── 51cto_poster.py
 │   ├── cnblogs_poster.py
 │   └── juejin_poster.py
-├── docs/                ← 各平台注意事项与凭证获取指南
+├── references/          ← 各平台注意事项与凭证获取指南
 │   ├── csdn.md
 │   ├── 51cto.md
 │   ├── cnblogs.md
 │   └── juejin.md
-└── templates/
+└── templates/           ← 文章模板（6 种）
     ├── default.md
     ├── troubleshooting.md
     ├── comparison.md
@@ -130,6 +132,19 @@ blog-auto-poster/
     ├── tool-review.md
     └── summary.md
 ```
+
+## 文章模板
+
+Skill 内置 6 种发帖模板，覆盖常见博客场景：
+
+| 模板 | 适用场景 |
+|------|----------|
+| `default` | 通用技术文章 |
+| `tool-review` | 工具/软件推荐测评 |
+| `deep-dive` | 底层原理/源码深度解析 |
+| `comparison` | 技术选型对比分析 |
+| `troubleshooting` | 踩坑记录/排错指南 |
+| `summary` | 知识总结/学习笔记 |
 
 ## 常见问题
 
@@ -141,7 +156,7 @@ blog-auto-poster/
 | 掘金 "err_no: 1002" | 频率过快，等待 30 秒以上重试 |
 | 掘金 "err_no: 1" | Cookie 失效，重新登录获取 |
 
-完整排查指南见 [docs/](docs/) 目录下各平台的文档。
+完整排查指南见 [references/](references/) 目录下各平台的文档。
 
 ## 开发指南
 
@@ -149,7 +164,7 @@ blog-auto-poster/
 
 - **提交 Issue** — 报告 Bug 或提出功能建议
 - **提交 Pull Request** — 修复问题或增加新平台支持
-- **添加新平台**：在 `scripts/` 下新建发帖脚本，在 `docs/` 下添加对应文档，更新 `.env` 配置项
+- **添加新平台**：在 `scripts/` 下新建发帖脚本，在 `references/` 下添加对应文档，更新 `.env.example` 配置项
 
 ## 许可证
 
